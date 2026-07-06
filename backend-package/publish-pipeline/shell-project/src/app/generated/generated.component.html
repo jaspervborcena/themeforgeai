@@ -1,0 +1,185 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+  <!-- Header -->
+  <header class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-gray-900">ThemeForge AI</h1>
+          <p class="text-sm text-gray-600">AI-Powered Dynamic Theme Generator</p>
+        </div>
+        <div class="flex items-center gap-4">
+          <!-- Theme Selector -->
+          <select
+            [(ngModel)]="selectedTheme"
+            class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option *ngFor="let theme of themes" [value]="theme">
+              {{ theme | uppercase }}
+            </option>
+          </select>
+
+          <!-- Mode Toggles -->
+          <div class="flex gap-2 bg-gray-100 p-1 rounded-lg">
+            <button
+              (click)="setMode('input')"
+              [class.bg-white]="currentMode === 'input'"
+              [class.shadow-sm]="currentMode === 'input'"
+              class="px-3 py-1 rounded text-sm font-medium transition"
+            >
+              Text Input
+            </button>
+            <button
+              (click)="setMode('builder')"
+              [class.bg-white]="currentMode === 'builder'"
+              [class.shadow-sm]="currentMode === 'builder'"
+              class="px-3 py-1 rounded text-sm font-medium transition"
+            >
+              Builder
+            </button>
+            <button
+              (click)="setMode('preview')"
+              [class.bg-white]="currentMode === 'preview'"
+              [class.shadow-sm]="currentMode === 'preview'"
+              class="px-3 py-1 rounded text-sm font-medium transition"
+            >
+              Preview
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <!-- Error Message -->
+    <div
+      *ngIf="errorMessage"
+      class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <!-- Text Input Mode -->
+    <div *ngIf="currentMode === 'input'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Input Section -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-lg shadow p-6">
+          <label class="block text-sm font-semibold text-gray-700 mb-3">
+            Describe what you want to build
+          </label>
+          <textarea
+            [(ngModel)]="commandText"
+            placeholder="E.g., 'Create a login form with email and password fields, a submit button, and a corporate theme'"
+            class="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+          ></textarea>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <button
+              (click)="onSubmit()"
+              [disabled]="isLoading"
+              class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-medium transition"
+            >
+              {{ isLoading ? "Processing..." : "Generate" }}
+            </button>
+            <button
+              (click)="saveDraft()"
+              class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium transition"
+            >
+              Save Draft
+            </button>
+            <button
+              (click)="commandText = ''"
+              class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition"
+            >
+              Clear
+            </button>
+          </div>
+          <div *ngIf="hasDraft" class="mt-3 text-sm text-gray-500">
+            Draft saved. You can edit the command and save again anytime.
+          </div>
+        </div>
+      </div>
+
+      <!-- Element Palette -->
+      <div class="bg-white rounded-lg shadow p-6 h-fit sticky top-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4">Available Elements</h3>
+        <p class="text-xs text-gray-500 mb-4">Drag elements to add them to your command</p>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          <div
+            *ngFor="let component of components"
+            draggable="true"
+            (dragstart)="dragStart($event, component)"
+            class="p-2 bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded cursor-move hover:shadow-md transition text-sm font-medium text-blue-700"
+          >
+            {{ component }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Builder Mode -->
+    <div *ngIf="currentMode === 'builder'" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <!-- Layouts Section -->
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4">Layouts</h3>
+        <div class="space-y-2 max-h-96 overflow-y-auto">
+          <div
+            *ngFor="let layout of layouts"
+            draggable="true"
+            (dragstart)="dragStart($event, layout)"
+            class="p-2 bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-200 rounded cursor-move hover:shadow-md transition text-sm font-medium text-purple-700"
+          >
+            {{ layout }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Component Palette -->
+      <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
+        <h3 class="text-sm font-semibold text-gray-700 mb-4">Components</h3>
+        <div class="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto">
+          <div
+            *ngFor="let component of components"
+            draggable="true"
+            (dragstart)="dragStart($event, component)"
+            class="p-3 bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded cursor-move hover:shadow-md transition text-sm font-medium text-green-700 text-center"
+          >
+            {{ component }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Drop Zone -->
+      <div
+        (dragover)="dragOver($event)"
+        (drop)="drop($event)"
+        class="bg-white rounded-lg shadow p-6 border-2 border-dashed border-gray-300 min-h-96 flex flex-col items-center justify-center"
+      >
+        <p class="text-center text-gray-500">
+          <span class="text-sm">Drag components or layouts here</span>
+        </p>
+        <div *ngIf="commandText" class="mt-4 text-sm text-gray-700 p-3 bg-gray-50 rounded max-h-64 overflow-y-auto w-full">
+          <strong>Current command:</strong>
+          <p class="mt-2">{{ commandText }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Preview Mode -->
+    <div *ngIf="currentMode === 'preview'" class="bg-white rounded-lg shadow p-6">
+      <h2 class="text-xl font-semibold text-gray-900 mb-4">Preview</h2>
+      <div
+        *ngIf="previewContent"
+        #previewContainer
+        class="border border-gray-200 rounded-lg p-6 bg-gray-50 min-h-96 overflow-auto"
+        [innerHTML]="previewContent"
+      ></div>
+      <div
+        *ngIf="!previewContent"
+        class="border border-gray-200 rounded-lg p-6 bg-gray-50 min-h-96 flex items-center justify-center text-gray-500"
+      >
+        No preview available. Generate content using the Text Input mode.
+      </div>
+    </div>
+  </main>
+</div>

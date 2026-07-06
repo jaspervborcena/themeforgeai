@@ -1,0 +1,34 @@
+{
+  "projects": {
+    "default": "themeforge-ai"
+  },
+  "functions": {
+    "source": "backend-package",
+    "runtime": "nodejs20",
+    "codebase": "default"
+  },
+  "hosting": [
+    {
+      "target": "shell",
+      "public": "backend-package/publish-pipeline/shell-project/dist",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "rewrites": [
+        {
+          "source": "**",
+          "destination": "/index.html"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "rules": "storage.rules"
+  },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

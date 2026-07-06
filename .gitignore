@@ -1,0 +1,11 @@
+.env.local
+.env.*.local
+node_modules/
+dist/
+lib/
+*.log
+.DS_Store
+.idea
+.vscode/settings.json
+coverage/
+backend-package/publish-pipeline/shell-project/.angular/

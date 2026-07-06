@@ -1,0 +1,38 @@
+rules_version = '2';
+service google.cloud.firestore {
+  match /databases/{database}/documents {
+    // ============================================================================
+    // Workflows - metadata
+    // ============================================================================
+    match /workflowMeta/{document=**} {
+      // Creators can read their own workflows
+      allow read: if request.auth != null && 
+                     (resource.data.createdBy == request.auth.uid || 
+                      request.auth.token.role in ['reviewer', 'admin']);
+      // Creators/admins can write drafts
+      allow write: if request.auth != null && 
+                      request.auth.token.role in ['creator', 'admin'] &&
+                      (request.resource.data.status == 'draft' || 
+                       (request.auth.token.role == 'admin' && request.resource.data.status == 'published'));
+    }
+
+    // ============================================================================
+    // Submissions - form responses
+    // ============================================================================
+    match /submissions/{workflowId}/{document=**} {
+      // Public: Anyone can write submissions (unauthenticated visitors)
+      allow create: if request.resource.data.workflowId == workflowId;
+      // Creators/admins can read submissions for their workflows
+      allow read: if request.auth != null &&
+                     (request.auth.token.role in ['reviewer', 'admin'] ||
+                      get(/databases/$(database)/documents/workflowMeta/$(workflowId)).data.createdBy == request.auth.uid);
+    }
+
+    // ============================================================================
+    // Default: deny all
+    // ============================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

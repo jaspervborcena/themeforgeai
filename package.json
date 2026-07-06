@@ -1,0 +1,21 @@
+{
+  "name": "themeforge-ai",
+  "version": "1.0.0",
+  "description": "AI-powered dynamic theme website generator",
+  "private": true,
+  "scripts": {
+    "start": "npm run backend:watch",
+    "dev": "npm run backend:watch",
+    "backend:build": "cd backend-package && npm run build",
+    "backend:watch": "cd backend-package && npm run watch",
+    "backend:test": "cd backend-package && npm run test",
+    "backend:deploy": "cd backend-package && npm run deploy",
+    "shell:build": "cd backend-package/publish-pipeline/shell-project && npm run build",
+    "shell:dev": "cd backend-package/publish-pipeline/shell-project && npm run serve",
+    "install:all": "npm install && cd backend-package && npm install && cd ../publish-pipeline/shell-project && npm install",
+    "setup": "npm run install:all && npm run backend:build"
+  },
+  "devDependencies": {
+    "typescript": "~5.4.0"
+  }
+}
