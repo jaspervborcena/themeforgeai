@@ -1,223 +1,171 @@
-# ThemeForge AI - Project Review & Validation Complete ✅
+# ThemeForge AI
 
-## 🎯 Final Status
+ThemeForge AI is an AI-powered workflow designer that converts natural language text into a dynamic Angular workflow app. It supports draft generation, live preview, form editing, and publishing through a backend pipeline.
 
-Your **ThemeForge AI** Angular project has been **checked, evaluated, validated, and reorganized**. 
+## What this app does
 
-### ✅ All Systems Go
-- **Build System**: Functional ✅
-- **Cloud Functions**: Complete & ready to deploy ✅  
-- **Angular Shell**: Integrated & buildable ✅
-- **Documentation**: Comprehensive ✅
-- **Project Structure**: Clean & organized ✅
+- Accepts a text command and generates a workflow definition
+- Builds multi-form workflows with pages like registration, success, failure, and dashboard
+- Renders the workflow in a front-end builder and preview canvas
+- Persists drafts locally for later editing
+- Publishes the workflow via the backend pipeline into a deployable Angular shell
+- Handles form submission and routes success/failure inside the workflow
 
----
+## Core capabilities
 
-## 📊 What Was Found
+### 1. Natural-language workflow creation
 
-### The Good ✅
-Your core infrastructure is **architecturally excellent**:
+The system can parse free-form commands and infer:
+- workflow title and description
+- form fields and input types
+- additional page flows (`success`, `failed`, `dashboard`)
+- redirect targets for submit success and failure
 
-1. **Schema Layer** (`schema.ts`)
-   - Complete Zod validation for themes, layouts, components
-   - Type-safe workflow definitions
-   - Extensible enums
+### 2. Draft workflow editing
 
-2. **AI Parser** (`parser.ts`)
-   - Claude API integration working
-   - Repair mechanism for validation
-   - Automatic Tailwind class backfilling
+The builder UI allows:
+- selecting forms and changing the active form
+- dragging and reordering components in the workflow canvas
+- editing component properties like label, name, placeholder, font size, and font color
+- adding new forms and workflow components
+- switching between designer and JSON editor modes
 
-3. **Template Generation** (`template-generator.ts`)
-   - Converts JSON → production Angular code
-   - Proper component scaffolding
+### 3. Live preview and submission handling
 
-4. **Component Renderers** (`component-renderer.ts`)
-   - All 20 component types implemented
-   - HTML escaping for security
-   - Safe data bindings
+The preview renders the generated form UI and supports:
+- file uploads, text inputs, dropdowns, checkboxes, radio buttons, and buttons
+- form submission through the backend submission service
+- internal workflow navigation to success/failure forms
+- saving last submission state in local storage
 
-5. **Layout Templates** (`layout-templates.ts`)
-   - All 10 layouts implemented
-   - Responsive Tailwind grids
+### 4. Publish pipeline
 
-6. **Cloud Functions** (3 total)
-   - `createDraftWorkflow`: Parse → Store
-   - `publishWorkflow`: Build → Deploy
-   - `submitForm`: Handle submissions
+The backend pipeline is designed to:
+- validate workflow structure and component schema
+- generate Angular code from workflow JSON
+- build the Angular shell project
+- deploy hosted output or generate a production-ready bundle
 
-7. **Angular Shell**
-   - Modern Angular 18 setup
-   - Firebase integration via @angular/fire
-   - Tailwind CSS configured
-   - FormsModule ready
+## Architecture overview
 
----
+### Backend (`backend-package`)
 
-## 🔧 What Was Fixed
+This package contains the core workflow engine:
+- `schema.ts`: workflow, form, and component schemas
+- `parser.ts`: natural-language command parser
+- `publish-pipeline/`: build and publish pipeline logic
+  - `template-generator.ts`: build Angular templates from workflow JSON
+  - `component-renderer.ts`: render components into HTML blocks
+  - `layout-templates.ts`: wrap components in page layouts
+  - `publish.ts`: orchestrate build and deployment
+  - `submit-form.ts`: form submission support
 
-### Issues Found & Resolved
+### Frontend shell (`backend-package/publish-pipeline/shell-project`)
 
-| Issue | Status | Fix |
-|-------|--------|-----|
-| Root-level file duplication | ✅ Fixed | Removed 4 root copies; kept backend-package as source of truth |
-| Missing TypeScript config | ✅ Fixed | Created `backend-package/tsconfig.json` |
-| No backend package.json | ✅ Fixed | Created with all required dependencies |
-| No Firebase config | ✅ Fixed | Created `firebase.json`, security rules |
-| No monorepo structure | ✅ Fixed | Created root `package.json` with orchestration scripts |
-| Incomplete Cloud Functions | ✅ Fixed | Updated `backend-package/index.ts` to export all 3 functions |
-| Missing documentation | ✅ Fixed | Created SETUP.md, ARCHITECTURE.md, API.md |
-| No environment config | ✅ Fixed | Created .env.example and .gitignore |
+The Angular shell provides the workflow builder experience:
+- `generated.component.ts`: workflow state, draft loading, preview rendering, component selection, submission handling
+- `generated.component.html`: canvas designer, form tabs, workflow controls, preview panel
+- `submission.service.ts`: sends submitted form data to the backend
+- `app.module.ts`: routes and Firebase integration
 
----
+## App flow
 
-## 📁 Final Project Structure
+1. **Text command**
+   - User enters a description of the workflow they want
+   - The backend parses the text and creates a workflow JSON draft
 
+2. **Draft stage**
+   - The shell loads or creates a workflow draft
+   - The user edits forms, components, and properties
+   - Drafts are saved locally and can be deleted or updated
+
+3. **Preview stage**
+   - The current workflow is rendered into a live HTML preview
+   - The user can submit the form and view success/failure pages
+
+4. **Publish stage**
+   - The validated workflow JSON is passed to the publish pipeline
+   - The pipeline generates an Angular app from the workflow
+   - The final app is built and ready to deploy
+
+## Repository structure
+
+```text
+themeforgeai/
+├── README.md
+├── firebase.json
+├── firestore.rules
+├── storage.rules
+├── backend-package/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── index.ts
+│   ├── schema.ts
+│   ├── parser.ts
+│   ├── test-parser.ts
+│   └── publish-pipeline/
+│       ├── component-renderer.ts
+│       ├── layout-templates.ts
+│       ├── publish.ts
+│       ├── submit-form.ts
+│       ├── template-generator.ts
+│       └── shell-project/
+│           ├── package.json
+│           ├── angular.json
+│           ├── tailwind.config.js
+│           ├── tsconfig.json
+│           └── src/
+│               └── app/
+│                   ├── app.module.ts
+│                   ├── app.component.ts
+│                   ├── firebase-config.ts
+│                   ├── generated/generated.component.ts
+│                   ├── generated/generated.component.html
+│                   ├── submission.service.ts
+│                   ├── live-clock.component.ts
+│                   └── auth-widget.component.ts
 ```
-✅ themeforge-ai/
-   
-   📋 Configuration & Docs
-   ├── package.json                    ✅ Root monorepo config
-   ├── firebase.json                   ✅ Firebase deployment
-   ├── firestore.rules                 ✅ Database security
-   ├── storage.rules                   ✅ Storage security
-   ├── firestore.indexes.json          ✅ Index config
-   ├── .env.example                    ✅ Environment template
-   ├── .gitignore                      ✅ Git exclusions
-   │
-   📚 Documentation
-   ├── SETUP.md                        ✅ Developer guide
-   ├── ARCHITECTURE.md                 ✅ System design
-   ├── API.md                          ✅ Function reference
-   └── VALIDATION.md                   ✅ This project validation
-   
-   ☁️  backend-package/
-       ├── package.json                ✅ Dependencies
-       ├── tsconfig.json               ✅ TypeScript config
-       ├── index.ts                    ✅ Main entry (3 functions)
-       ├── schema.ts                   ✅ Zod schemas
-       ├── parser.ts                   ✅ Claude parser
-       ├── test-parser.ts              ✅ Parser test
-       ├── lib/                        📁 Build output (git-ignored)
-       │
-       └── publish-pipeline/
-           ├── template-generator.ts   ✅ JSON → Angular
-           ├── component-renderer.ts   ✅ Component → HTML
-           ├── layout-templates.ts     ✅ Layout wrappers
-           ├── publish.ts              ✅ Build & deploy
-           ├── submit-form.ts          ✅ Submissions
-           ├── README.md               ✅ Pipeline docs
-           │
-           └── shell-project/
-               ├── package.json        ✅ Angular deps
-               ├── angular.json        ✅ Build config
-               ├── tailwind.config.js  ✅ Tailwind
-               ├── tsconfig.json       ✅ TypeScript
-               ├── src/
-               │   └── app/
-               │       ├── app.module.ts
-               │       ├── app.component.ts
-               │       ├── firebase-config.ts
-               │       ├── submission.service.ts
-               │       ├── live-clock.component.ts
-               │       ├── auth-widget.component.ts
-               │       └── generated/           (injected on publish)
-               │
-               └── dist/               📁 Build output (git-ignored)
-```
 
-✅ **No duplicates at root**  
-✅ **Clean separation of concerns**  
-✅ **Ready for version control**
+## How to run
 
----
+From the repository root:
 
-## 🚀 How to Run It Smoothly
-
-### 1. Initial Setup
 ```bash
 cd C:\MVP\themeforgeai
-npm run setup
+npm install
 ```
-This installs all dependencies across the monorepo.
 
-### 2. Build Backend
+Then for frontend shell:
+
 ```bash
-npm run backend:build
+cd backend-package/publish-pipeline/shell-project
+npm install
+npm run build
+npm run serve
 ```
-Output: `backend-package/lib/` (TypeScript → JavaScript)
 
-### 3. Test Parser (Optional)
+For the backend package:
+
 ```bash
-# Set your Anthropic API key first
-$env:ANTHROPIC_API_KEY = "sk-ant-..."
-npm run backend:test
+cd backend-package
+npm install
+npm run build
 ```
 
-### 4. Deploy to Firebase
-```bash
-firebase login
-firebase use <your-project-id>
-npm run backend:deploy
-```
+## What to expect
 
-### 5. Build Angular Shell
-```bash
-npm run shell:build
-```
+- A builder app that converts your text prompt into a workflow
+- Local draft saving and workflow JSON editing
+- Form-level preview and submission handling
+- Internal success/failure routing based on workflow redirects
+- Publish-ready Angular generation through the backend pipeline
 
-### 6. Test Locally (Optional)
-```bash
-npm run shell:dev
-# Navigate to http://localhost:4200
-```
+## Notes
 
----
+- The shell project is designed to be the live builder and preview experience
+- The backend package contains the core AI parsing and publish logic
+- Workflows are modeled as JSON and can be edited manually in the JSON view
 
-## ☁️ Three Cloud Functions Ready
-
-### Function 1: `createDraftWorkflow`
-**Input**: Natural language command  
-**Output**: Validated workflow JSON stored in Firebase Storage  
-**Time**: < 5 seconds  
-**Example**:
-```bash
-Input:  "3 columns with a contact form"
-Output: DraftWorkflow JSON at drafts/wf-001/wf-001-v1-draft.json
-```
-
-### Function 2: `publishWorkflow`
-**Input**: Workflow ID + version  
-**Output**: Live website at `https://wf-001.themeforge-ai.tovrika.com`  
-**Time**: 30-60 seconds (ng build takes time)  
-**Process**:
-1. Load draft from Storage
-2. Generate Angular component
-3. Run: `npm ci && ng build --production`
-4. Upload to Storage
-5. Write metadata to Firestore
-
-### Function 3: `submitForm`
-**Input**: Form data from visitor  
-**Output**: Saved to Firestore  
-**Time**: < 1 second  
-**Storage**: `/submissions/{workflowId}/entries/{submissionId}`
-
----
-
-## 🔐 Security Model
-
-### Authentication (Firebase Auth)
-- **Creators**: Can draft workflows
-- **Reviewers**: Can publish (approve + build)
-- **Admins**: Full access
-
-Set via custom claims:
-```typescript
-admin.auth().setCustomUserClaims(uid, { role: 'creator' });
-```
-
-### Firestore Security Rules ✅
 ```
 Drafts:       Creator-only read/write
 Submissions:  Public write, creator/admin read

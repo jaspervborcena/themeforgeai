@@ -11,7 +11,7 @@
           <!-- Theme Selector -->
           <select
             [(ngModel)]="selectedTheme"
-            class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            class="px-2 py-2 border border-gray-300 rounded-lg"
           >
             <option *ngFor="let theme of themes" [value]="theme">
               {{ theme | uppercase }}
@@ -61,109 +61,287 @@
     </div>
 
     <!-- Text Input Mode -->
-    <div *ngIf="currentMode === 'input'" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      <!-- Input Section -->
-      <div class="lg:col-span-2">
-        <div class="bg-white rounded-lg shadow p-6">
-          <label class="block text-sm font-semibold text-gray-700 mb-3">
-            Describe what you want to build
-          </label>
-          <textarea
-            [(ngModel)]="commandText"
-            placeholder="E.g., 'Create a login form with email and password fields, a submit button, and a corporate theme'"
-            class="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-          ></textarea>
-          <div class="mt-4 flex flex-wrap gap-3">
-            <button
-              (click)="onSubmit()"
-              [disabled]="isLoading"
-              class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-medium transition"
-            >
-              {{ isLoading ? "Processing..." : "Generate" }}
-            </button>
-            <button
-              (click)="saveDraft()"
-              class="px-6 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 font-medium transition"
-            >
-              Save Draft
-            </button>
-            <button
-              (click)="commandText = ''"
-              class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition"
-            >
-              Clear
-            </button>
-          </div>
-          <div *ngIf="hasDraft" class="mt-3 text-sm text-gray-500">
-            Draft saved. You can edit the command and save again anytime.
-          </div>
-        </div>
-      </div>
-
-      <!-- Element Palette -->
-      <div class="bg-white rounded-lg shadow p-6 h-fit sticky top-6">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Available Elements</h3>
-        <p class="text-xs text-gray-500 mb-4">Drag elements to add them to your command</p>
-        <div class="space-y-2 max-h-96 overflow-y-auto">
-          <div
-            *ngFor="let component of components"
-            draggable="true"
-            (dragstart)="dragStart($event, component)"
-            class="p-2 bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded cursor-move hover:shadow-md transition text-sm font-medium text-blue-700"
+    <div *ngIf="currentMode === 'input'" class="grid grid-cols-1 gap-6">
+      <div class="bg-white rounded-lg shadow p-6">
+        <label class="block text-sm font-semibold text-gray-700 mb-3">
+          Describe what you want to build
+        </label>
+        <textarea
+          [(ngModel)]="commandText"
+          placeholder="E.g., 'Create a login form with email and password fields, a submit button, and a corporate theme'"
+          class="w-full h-32 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+        ></textarea>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button
+            (click)="onSubmit()"
+            [disabled]="isLoading"
+            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 font-medium transition"
           >
-            {{ component }}
-          </div>
+            {{ isLoading ? "Processing..." : "Generate" }}
+          </button>
+          <button
+            (click)="commandText = ''"
+            class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 font-medium transition"
+          >
+            Clear
+          </button>
         </div>
       </div>
     </div>
 
     <!-- Builder Mode -->
-    <div *ngIf="currentMode === 'builder'" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      <!-- Layouts Section -->
+    <div *ngIf="currentMode === 'builder'" class="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+      <aside class="bg-white rounded-lg shadow p-6">
+        <div class="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-gray-700">Projects</h3>
+            <p class="text-xs text-gray-500">Saved workflows and drafts.</p>
+          </div>
+          <button
+            (click)="createNewProject()"
+            class="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+          >
+            New
+          </button>
+        </div>
+        <div *ngIf="projects.length === 0" class="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-4 text-xs text-gray-500">
+          No projects saved yet.
+        </div>
+        <div class="space-y-3" *ngIf="projects.length > 0">
+          <div *ngFor="let project of projects" class="rounded-lg border border-gray-200 bg-white shadow-sm">
+            <div class="flex items-start justify-between gap-2 p-3">
+              <button
+                type="button"
+                (click)="selectProject(project.id)"
+                class="text-left flex-1"
+              >
+                <div class="text-sm font-medium text-slate-900">{{ project.title || project.id }}</div>
+                <div class="text-[11px] text-slate-500">{{ project.savedAt ? (project.savedAt | date:'short') : 'Unsaved' }}</div>
+              </button>
+              <button
+                type="button"
+                (click)="toggleProjectMenu(project.id, $event)"
+                class="rounded-full p-1 text-slate-500 hover:bg-gray-100"
+              >
+                •••
+              </button>
+            </div>
+            <div *ngIf="projectMenuOpenId === project.id" class="border-t border-gray-100 bg-gray-50 p-2">
+              <button
+                type="button"
+                (click)="deleteProject(project.id)"
+                class="w-full rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+              >
+                Delete project
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
       <div class="bg-white rounded-lg shadow p-6">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Layouts</h3>
-        <div class="space-y-2 max-h-96 overflow-y-auto">
-          <div
-            *ngFor="let layout of layouts"
-            draggable="true"
-            (dragstart)="dragStart($event, layout)"
-            class="p-2 bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-200 rounded cursor-move hover:shadow-md transition text-sm font-medium text-purple-700"
-          >
-            {{ layout }}
+        <div class="mb-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-gray-700">Workflow Designer</h3>
           </div>
+          <div class="mt-3 flex gap-2 rounded-lg bg-gray-100 p-1">
+            <button
+              (click)="setWorkflowView('designer')"
+              [class.bg-white]="workflowView === 'designer'"
+              [class.shadow-sm]="workflowView === 'designer'"
+              class="rounded px-3 py-1 text-xs font-medium transition"
+            >
+              Designer
+            </button>
+            <button
+              (click)="setWorkflowView('json')"
+              [class.bg-white]="workflowView === 'json'"
+              [class.shadow-sm]="workflowView === 'json'"
+              class="rounded px-3 py-1 text-xs font-medium transition"
+            >
+              JSON
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="workflowView === 'designer'" class="h-96 overflow-y-auto rounded-lg border border-dashed border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 text-sm font-semibold text-gray-900">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-blue-100 text-blue-700">•</span>
+                <span>Workflow</span>
+              </div>
+              <div class="flex gap-2 rounded-lg bg-gray-100 p-1">
+                <button
+                  (click)="setWorkflowView('designer')"
+                  [class.bg-white]="workflowView === 'designer'"
+                  [class.shadow-sm]="workflowView === 'designer'"
+                  class="rounded px-3 py-1 text-xs font-medium transition"
+                >
+                  Designer
+                </button>
+                <button
+                  (click)="setWorkflowView('json')"
+                  [class.bg-white]="workflowView === 'json'"
+                  [class.shadow-sm]="workflowView === 'json'"
+                  class="rounded px-3 py-1 text-xs font-medium transition"
+                >
+                  JSON
+                </button>
+              </div>
+            </div>
+            <div class="ml-4 rounded-lg border border-gray-200 bg-white p-3 shadow-sm">
+              <div class="space-y-2 text-xs text-slate-700">
+                <div><span class="font-semibold">workflowId:</span> {{ workflowDraft.workflowId }}</div>
+                <div><span class="font-semibold">status:</span> {{ workflowDraft.status }}</div>
+                <div><span class="font-semibold">theme:</span> {{ workflowDraft.theme }}</div>
+                <div><span class="font-semibold">layout:</span> {{ workflowDraft.layout }}</div>
+                <div><span class="font-semibold">command:</span> {{ workflowDraft.command || '(none)' }}</div>
+              </div>
+              <div class="mt-4 space-y-3">
+                <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-gray-500">
+                  <span>forms</span>
+                  <button (click)="addForm()" class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">+ Add Form</button>
+                </div>
+                <div *ngIf="workflowDraft.forms.length === 0" class="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-3 text-gray-500">
+                  No forms defined yet.
+                </div>
+                <div *ngIf="workflowDraft.forms.length > 0" class="space-y-2">
+                  <div
+                    *ngFor="let form of workflowDraft.forms"
+                    (click)="setSelectedForm(form.formId)"
+                    class="flex items-center justify-between rounded-lg border px-3 py-2 transition hover:bg-slate-50"
+                    [class.border-blue-500]="selectedFormId === form.formId"
+                    [class.bg-blue-50]="selectedFormId === form.formId"
+                  >
+                    <div>
+                      <div class="text-sm font-medium text-slate-900">{{ form.title }}</div>
+                      <div class="text-[11px] text-slate-500">{{ form.type }} • {{ form.components.length }} components</div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-600">Select</span>
+                  </div>
+                </div>
+                <div class="text-xs font-semibold uppercase tracking-wide text-gray-500">components</div>
+                <div *ngIf="workflowDraft.components.length === 0" class="rounded-lg border border-dashed border-gray-200 bg-gray-50 p-3 text-gray-500">
+                  No components added yet.
+                </div>
+                <ul *ngIf="workflowDraft.components.length > 0" class="space-y-2">
+                  <li
+                    *ngFor="let component of workflowDraft.components; let i = index"
+                    draggable="true"
+                    (dragstart)="onTreeDragStart($event, i)"
+                    (dragover)="onTreeDragOver($event, i)"
+                    (drop)="onTreeDrop($event, i)"
+                    class="rounded-lg border border-gray-200 bg-gray-50 px-3 py-2"
+                  >
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2">
+                        <span class="inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-200 text-slate-700">{{ i + 1 }}</span>
+                        <span class="font-medium text-slate-900">{{ component.type }}</span>
+                      </div>
+                      <span class="text-[11px] uppercase tracking-wide text-slate-500">{{ component.sortOrder || i + 1 }}</span>
+                    </div>
+                    <div *ngIf="component.label || component.name || component.placeholder || component.options" class="mt-2 text-xs text-slate-500 space-y-1">
+                      <div *ngIf="component.label">Label: {{ component.label }}</div>
+                      <div *ngIf="component.name">Name: {{ component.name }}</div>
+                      <div *ngIf="component.placeholder">Placeholder: {{ component.placeholder }}</div>
+                      <div *ngIf="component.options">Options: {{ component.options?.join(', ') }}</div>
+                    </div>
+                  </li>
+                  <li
+                    class="h-10 rounded-lg border border-dashed border-gray-200 bg-gray-50"
+                    (dragover)="onTreeDragOver($event, workflowDraft.components.length)"
+                    (drop)="onTreeDrop($event, workflowDraft.components.length)"
+                  >
+                    <div class="flex h-full items-center justify-center text-xs text-gray-500">Drop to add or reorder at end</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="workflowView === 'json'" class="space-y-3">
+          <p class="text-xs text-gray-500">Workflow JSON editor. Apply changes back to the designer.</p>
+          <textarea
+            [(ngModel)]="workflowJsonText"
+            class="h-80 w-full rounded-lg border border-gray-300 p-3 text-xs font-mono"
+          ></textarea>
+          <button (click)="updateWorkflowJson()" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">Apply JSON</button>
         </div>
       </div>
 
-      <!-- Component Palette -->
       <div class="lg:col-span-2 bg-white rounded-lg shadow p-6">
-        <h3 class="text-sm font-semibold text-gray-700 mb-4">Components</h3>
-        <div class="grid grid-cols-2 gap-2 max-h-96 overflow-y-auto">
-          <div
-            *ngFor="let component of components"
-            draggable="true"
-            (dragstart)="dragStart($event, component)"
-            class="p-3 bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded cursor-move hover:shadow-md transition text-sm font-medium text-green-700 text-center"
-          >
-            {{ component }}
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-semibold text-gray-700">Designer Canvas</h3>
+            <div class="flex items-center gap-3">
+              <button (click)="saveDraft()" class="text-sm text-blue-600 font-medium">Save Draft</button>
+              <button *ngIf="hasDraft" (click)="deleteDraft()" class="text-sm text-red-600 font-medium">Delete Draft</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs">
+            <span class="text-slate-500">Forms:</span>
+            <button
+              *ngFor="let form of workflowDraft.forms"
+              (click)="setSelectedForm(form.formId)"
+              [class.bg-blue-600]="selectedFormId === form.formId"
+              [class.text-white]="selectedFormId === form.formId"
+              [class.bg-white]="selectedFormId !== form.formId"
+              [class.text-slate-700]="selectedFormId !== form.formId"
+              class="rounded-full border border-gray-200 px-3 py-1 transition"
+            >
+              {{ form.title }}
+            </button>
+          </div>
+          <div class="mt-3 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-slate-600">
+            <div><span class="font-semibold text-slate-700">Active form:</span> {{ getActiveForm().title }}</div>
+            <div *ngIf="getActiveForm().description">{{ getActiveForm().description }}</div>
+            <div *ngIf="getActiveForm().date" class="text-[11px] text-slate-500">{{ getActiveForm().date }}</div>
           </div>
         </div>
-      </div>
-
-      <!-- Drop Zone -->
-      <div
-        (dragover)="dragOver($event)"
-        (drop)="drop($event)"
-        class="bg-white rounded-lg shadow p-6 border-2 border-dashed border-gray-300 min-h-96 flex flex-col items-center justify-center"
-      >
-        <p class="text-center text-gray-500">
-          <span class="text-sm">Drag components or layouts here</span>
-        </p>
-        <div *ngIf="commandText" class="mt-4 text-sm text-gray-700 p-3 bg-gray-50 rounded max-h-64 overflow-y-auto w-full">
-          <strong>Current command:</strong>
-          <p class="mt-2">{{ commandText }}</p>
+        <div
+          data-drop-zone
+          (dragover)="dragOver($event)"
+          (dragleave)="dragLeave()"
+          (drop)="drop($event)"
+          class="bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 min-h-96 p-4"
+        >
+          <div class="mb-3 flex items-center justify-between rounded-lg bg-white p-3 shadow-sm">
+            <div>
+              <p class="text-sm font-semibold text-gray-800">Workflow ID</p>
+              <p class="text-xs text-gray-500">{{ workflowDraft.workflowId }}</p>
+            </div>
+            <span class="rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-blue-700">{{ workflowDraft.layout }}</span>
+          </div>
+          <div *ngIf="workflowDraft.components.length === 0" class="flex h-64 items-center justify-center rounded-lg border border-dashed border-gray-200 text-sm text-gray-500">
+            Drag a component or layout into this canvas to start building your workflow.
+          </div>
+          <div *ngIf="workflowDraft.components.length > 0" [ngClass]="getCanvasLayoutClass()">
+            <div
+              *ngFor="let component of workflowDraft.components; let i = index"
+              data-component-item
+              (click)="setSelectedComponent(component)"
+              [class.border-blue-500]="selectedComponentId === component.id"
+              [class.bg-blue-50]="selectedComponentId === component.id"
+              class="cursor-pointer rounded-lg border border-gray-200 bg-white p-3 shadow-sm transition hover:border-blue-400"
+            >
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm font-semibold text-gray-800">{{ component.type }}</p>
+                  <p *ngIf="component.label" class="text-xs text-gray-500">{{ component.label }}</p>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="text-xs font-medium text-gray-400">#{{ component.sortOrder || i + 1 }}</span>
+                  <button (click)="removeComponent(i); $event.stopPropagation()" class="text-xs text-red-600">Remove</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
+  </div>
 
     <!-- Preview Mode -->
     <div *ngIf="currentMode === 'preview'" class="bg-white rounded-lg shadow p-6">

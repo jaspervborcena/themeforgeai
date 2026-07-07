@@ -79,6 +79,7 @@ export const COMPONENT_TYPES = [
   "video",
   "link",
   "card",
+  "grid",
   "panel",
   "navigation",
   "notification",
@@ -102,6 +103,26 @@ export const ComponentSchema = z
     required: z.boolean().optional(),
     href: z.string().optional(), // link / navigation
     src: z.string().optional(), // image / video
+    // POS/grid/card helpers
+    image: z.string().optional(),
+    price: z.string().optional(),
+    button: z.string().optional(),
+    columns: z.number().int().positive().optional(),
+    headers: z.array(z.string()).optional(),
+    rows: z.array(z.array(z.union([z.string(), z.number()]))).optional(),
+    items: z
+      .array(
+        z.union([
+          z.lazy((): z.ZodTypeAny => ComponentSchema),
+          z.object({
+            image: z.string().optional(),
+            title: z.string().optional(),
+            price: z.string().optional(),
+            button: z.string().optional(),
+          }),
+        ])
+      )
+      .optional(),
     class: z.string().min(1, "Tailwind class string cannot be empty"),
     children: z.array(z.lazy((): z.ZodTypeAny => ComponentSchema)).optional(), // cards/panels/dashboard can nest
   })

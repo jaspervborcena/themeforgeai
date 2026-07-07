@@ -79,7 +79,34 @@ Each <Component> is:
   "href"?: string,            // for link / navigation
   "src"?: string,             // for image / video (use a sensible placeholder URL if none given)
   "class": string,            // Tailwind utility classes — always include something reasonable
+  // Optional POS / grid/card/table helpers for product-like UIs:
+  "image"?: string,           // product/card image URL
+  "price"?: string,           // display price string
+  "button"?: string,          // button label for card/item
+  "columns"?: number,         // grid columns
+  "items"?: [ <CardItem> | <Component>, ... ],
+  "headers"?: string[],       // table headers
+  "rows"?: [["cell", ...], ...],
   "children"?: [ <Component>, ... ]  // only for card / panel / dashboard nesting
+}
+
+If the user describes product-like grids or cards, populate the optional grid/card fields above. Example POS workflow the model should be able to produce from a user's text:
+
+{
+  "workflowId": "pos-001",
+  "version": 1,
+  "status": "draft",
+  "theme": "corporate",
+  "layout": "dashboard",
+  "components": [
+    { "type": "input", "inputType": "search", "label": "Search Products", "class": "border rounded px-2 py-1 w-full" },
+    { "type": "grid", "columns": 3, "items": [
+      { "type": "card", "image": "https://placehold.co/300x200", "label": "Product A", "price": "₱100", "button": "Add to Cart" },
+      { "type": "card", "image": "https://placehold.co/300x200", "label": "Product B", "price": "₱200", "button": "Add to Cart" }
+    ]},
+    { "type": "table", "headers": ["Item","Qty","Price","Subtotal"], "rows": [] },
+    { "type": "button", "label": "Checkout", "class": "bg-green-500 text-white rounded px-4 py-2" }
+  ]
 }
 
 RULES FOR INTERPRETING THE COMMAND:
